@@ -1,7 +1,8 @@
 import { trusted } from "./trusted"
 
 let modality: "keyboard" | "pointer" = "pointer"
-let installed = false
+// Each document listens on its own, like an iframe a page renders into.
+const installed = new WeakSet<Document>()
 // Whether `trackInput` has an install waiting on a microtask.
 let scheduled = false
 let restoring = false
@@ -89,21 +90,22 @@ function focusedBefore(
   return from && !inside(from) ? from : undefined
 }
 
-function install() {
-  if (installed || typeof document === "undefined") {
+function install(doc = typeof document === "undefined" ? undefined : document) {
+  if (!doc || installed.has(doc)) {
     return
   }
-  installed = true
-  document.addEventListener("keydown", noteKeydown, true)
-  document.addEventListener("keyup", noteKey, true)
-  document.addEventListener("pointerdown", notePress, true)
-  document.addEventListener("focusin", noteFocus, true)
-  document.addEventListener("touchstart", notePress, {
+  installed.add(doc)
+  doc.addEventListener("keydown", noteKeydown, true)
+  doc.addEventListener("keyup", noteKey, true)
+  doc.addEventListener("pointerdown", notePress, true)
+  doc.addEventListener("focusin", noteFocus, true)
+  doc.addEventListener("touchstart", notePress, {
     capture: true,
     passive: true,
   })
-  window.addEventListener("blur", (event) => {
-    if (event.target === window) {
+  const view = doc.defaultView
+  view?.addEventListener("blur", (event) => {
+    if (event.target === view) {
       windowLeft = true
     }
   })
@@ -115,12 +117,16 @@ function install() {
  * that calls it as it's made reads no `document` then, as on a server. Safe
  * to call often.
  */
-function trackInput() {
-  if (installed || scheduled) {
+function trackInput(el?: Element) {
+  if (el) {
+    install(el.ownerDocument)
+    return
+  }
+  if (scheduled) {
     return
   }
   scheduled = true
-  queueMicrotask(install)
+  queueMicrotask(() => install())
 }
 
 // A pointer with no size and no pressure is one assistive technology made up,
@@ -223,7 +229,7 @@ function isFocusFromKeyboard() {
 
 // Moves focus back after a popup closed, marked as a restoration while it happens.
 function restoreFocus(el: HTMLElement) {
-  install()
+  install(el.ownerDocument)
   restoring = true
   try {
     el.focus({ preventScroll: true })
@@ -235,7 +241,7 @@ function restoreFocus(el: HTMLElement) {
 // Moves focus into a popup that's opening, marked so a tooltip on the element
 // it lands on stays closed: the user opened the popup, not the tooltip.
 function moveFocus(el: HTMLElement) {
-  install()
+  install(el.ownerDocument)
   moving = true
   try {
     el.focus({ preventScroll: true })
@@ -315,7 +321,7 @@ function trackModality(
 // For a list that stays in the page, like Command's: only while focus is in
 // it, starting from how the user works when focus comes in, like a Tab.
 function trackInlineModality(el: HTMLElement) {
-  install()
+  install(el.ownerDocument)
   let stop: (() => void) | undefined
   const end = () => {
     stop?.()

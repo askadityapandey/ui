@@ -532,7 +532,7 @@ const tooltipPrimitive = /* @__PURE__ */ definePrimitive({
           }
           const unbind = bindTrigger(store, key)
           // Focus that wakes it opens it only from the keyboard, which this tells from the start.
-          trackInput()
+          trackInput(el)
           let bound = true
           let unwatch: (() => void) | undefined
           // The client knows the trigger's name now. A microtask lets hydration finish first.
