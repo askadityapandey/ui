@@ -203,6 +203,16 @@ function revealInList(el: HTMLElement, stop: HTMLElement | undefined) {
   }
 }
 
+// A list on the page, like an inline command palette, can run past the
+// window's edge, so the page follows an item that's still out of view.
+function revealInWindow(el: HTMLElement) {
+  const view = el.ownerDocument.defaultView
+  const { top, bottom } = el.getBoundingClientRect()
+  if (view && (top < 0 || bottom > view.innerHeight)) {
+    el.scrollIntoView?.({ block: "nearest", inline: "nearest" })
+  }
+}
+
 // What a mounted item says about itself, read live, so a changed label or
 // disabled state applies at once. A pinned entry, like a combobox's create
 // option, is never filtered, and comes after data items.
@@ -735,6 +745,7 @@ function createListboxEngine(
       return
     }
     revealInList(el, (config.scrollRoot ?? config.container)?.())
+    revealInWindow(el)
   }
 
   // The highlight last scrolled into view, so one that mounts highlighted, like

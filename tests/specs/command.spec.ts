@@ -164,6 +164,21 @@ test.describe("keyboard", () => {
     await expect(input(page)).toBeFocused()
   })
 
+  test("the page follows the highlight past the window's edge", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 800, height: 160 })
+    await page.addStyleTag({
+      content:
+        "[data-slot=command-list] { max-height: none !important; overflow: visible !important }",
+    })
+    await input(page).focus()
+    for (let step = 0; step < 5; step++) {
+      await page.keyboard.press("ArrowDown")
+      await expect(highlightedOption(page)).toBeInViewport({ ratio: 1 })
+    }
+  })
+
   test("Home and End stay in the field for the caret", async ({
     page,
     open,
