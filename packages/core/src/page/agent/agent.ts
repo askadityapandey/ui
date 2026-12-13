@@ -3423,6 +3423,29 @@ function createAgent(
                 : null
               : undefined
       const stuck = expanded !== undefined && expanded !== (action === "expand")
+      // A list of open or chosen items, like an accordion's, says whether a
+      // false from a close, an open or an `All` was already there or refused,
+      // like a close of the one section that must stay open.
+      const { value: list, multiple } = instance.get() as {
+        value?: unknown
+        multiple?: unknown
+      }
+      const listed = (item: unknown) =>
+        Array.isArray(list) && list.some((value) => sameValue(value, item))
+      const placed =
+        result !== false || !Array.isArray(list)
+          ? undefined
+          : /^(close|hide)All$/.test(action)
+            ? list.length === 0
+            : /^(open|show|select)All$/.test(action)
+              ? multiple === true
+              : !args.length
+                ? undefined
+                : /^(close|hide)$/.test(action)
+                  ? !listed(args[0])
+                  : /^(open|show|select)$/.test(action)
+                    ? listed(args[0])
+                    : undefined
       // A set already at its goal, like a clear of an empty field, did as asked.
       // Any other method that answers false, like an increment at the max or
       // an app's own action, moved nothing.
@@ -3437,7 +3460,7 @@ function createAgent(
         result === false &&
         !already &&
         !(setKey && setKey in before) &&
-        !reaches.test(action) &&
+        (!reaches.test(action) || placed === false) &&
         expanded === undefined
       // A private component says nothing of what it holds, not even that it stayed.
       if (!secret && (turnedDown !== undefined || unmoved || stuck)) {

@@ -223,6 +223,46 @@ test("an open of a section that is open already passes", async () => {
   expect(outcome.ok).toBe(true)
 })
 
+test("a close of the one section that must stay open fails, and a close of a closed one passes", async () => {
+  const faq = mountAccordion({
+    id: "faq",
+    collapsible: false,
+    defaultValue: ["refunds"],
+  })
+  for (const action of ["close", "closeAll"]) {
+    const outcome = await createAgent().act({
+      steps: [
+        {
+          ref: "accordion",
+          action,
+          args: action === "close" ? ["refunds"] : [],
+        },
+      ],
+    })
+    expect(outcome.error?.message).toMatch(
+      new RegExp(
+        `${action} on .+ \\(c\\d+\\) changed nothing: it is still \\["refunds"\\]\\.`
+      )
+    )
+  }
+  expect(faq.get().value).toEqual(["refunds"])
+  cleanups.forEach((cleanup) => cleanup())
+  cleanups = []
+  mountAccordion({ id: "faq" })
+  const closed = await createAgent().act({
+    steps: [{ ref: "accordion", action: "close", args: ["refunds"] }],
+  })
+  expect(closed.ok).toBe(true)
+})
+
+test("an openAll of an accordion that opens one section at a time fails", async () => {
+  mountAccordion({ id: "faq" })
+  const outcome = await createAgent().act({
+    steps: [{ ref: "accordion", action: "openAll" }],
+  })
+  expect(outcome.error?.message).toMatch(/openAll on .+ changed nothing/)
+})
+
 test("a set to the value a field already holds passes and says so", async () => {
   mountNumber({ id: "volume", defaultValue: 50 }, "Volume")
   const outcome = await createAgent().act({
