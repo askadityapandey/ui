@@ -1,3 +1,4 @@
+import { fileURLToPath } from "node:url"
 import type { Browser, BrowserContext, Locator, Page } from "@playwright/test"
 import { expect, menuNamed, test, waitForStill } from "../fixtures"
 import { hasFixture } from "../fixture-files"
@@ -990,5 +991,40 @@ test.describe("a select sheet in a dialog rendered into a container", () => {
     await expect(list).toBeHidden()
     await expect(dialog).toBeVisible()
     await context.close()
+  })
+})
+
+test.describe("web.css", () => {
+  const webCss = fileURLToPath(
+    new URL("../../packages/core/src/web.css", import.meta.url)
+  )
+
+  test("a sheet's background reaches past its bottom edge, so a drag past its largest snap point shows no gap", async ({
+    page,
+    framework,
+  }) => {
+    test.skip(framework !== "web", "Plain markup, the same in every framework.")
+    await page.setContent(`
+      <div data-slot="popover-content" data-presentation="sheet" id="sheet">Sheet</div>
+      <div data-slot="menu-content" data-presentation="sheet" data-nested id="nested">Submenu</div>
+      <div data-slot="popover-content" data-presentation="popover" id="popover">Popover</div>
+    `)
+    await page.addStyleTag({ path: webCss })
+    const sheet = page.locator("#sheet")
+    await expect(sheet).toHaveCSS("border-bottom-width", "0px")
+    const shadow = await sheet.evaluate((el) => getComputedStyle(el).boxShadow)
+    expect(shadow).toContain("0px 48px 0px 0px")
+    expect(shadow).toContain("0px 96px 0px 0px")
+    for (const id of ["nested", "popover"]) {
+      await expect(page.locator(`#${id}`)).toHaveCSS(
+        "border-bottom-width",
+        "1px"
+      )
+      expect(
+        await page
+          .locator(`#${id}`)
+          .evaluate((el) => getComputedStyle(el).boxShadow)
+      ).not.toContain("96px")
+    }
   })
 })

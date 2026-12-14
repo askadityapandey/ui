@@ -1580,6 +1580,26 @@
     }
   }
 
+  /* Two copies of a sheet's background below it cover the gap a drag past its
+     largest snap point opens. A shadow, since the sheet's own scrolling would
+     clip an ::after. */
+  :is(
+      [data-slot="menu-content"],
+      [data-slot="select-content"],
+      [data-slot="combobox-content"],
+      [data-slot="autocomplete-content"],
+      [data-slot="popover-content"],
+      [data-slot="date-picker-content"],
+      [data-slot="dialog-content"],
+      [data-slot="alert-dialog-content"]
+    )[data-presentation="sheet"]:not([data-nested]) {
+    border-bottom: 0;
+    box-shadow:
+      0 3rem 0 var(--ui-background),
+      0 6rem 0 var(--ui-background),
+      var(--ui-shadow);
+  }
+
   :is(
     [data-slot="dialog-title"],
     [data-slot="alert-dialog-title"],
