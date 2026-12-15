@@ -156,6 +156,30 @@ test("a change the action makes after an await reports the agent that pressed, a
   expect(digest.instance.get().checked).toBe(true)
 })
 
+test("a change the action makes after an await reports the keyboard that pressed", async () => {
+  const changes: ObservedChange[] = []
+  cleanups.push(observe((change) => changes.push(change)))
+  const status = mountInput("Status")
+  let finish = () => {}
+  let saved: Promise<unknown> | undefined
+  const save = mountButton("Save", (_event, { source }) => {
+    saved = new Promise<void>((resolve) => (finish = resolve)).then(() =>
+      withSource(source, () => status.api.setValue("saved"))
+    )
+    return saved
+  })
+  save.el.focus()
+  await keys(document, ["Enter"])
+  finish()
+  await saved
+  expect(changes.map(({ label, source }) => ({ label, source }))).toEqual([
+    { label: "Status", source: "keyboard" },
+  ])
+  // Outside `withSource`, the same call is the code's.
+  status.api.setValue("edited")
+  expect(changes.at(-1)?.source).toBe("programmatic")
+})
+
 test("a Close part's action hears how it was pressed, and the dialog closes with that source once it settles", async () => {
   const closes: string[] = []
   const instance = alertDialog({

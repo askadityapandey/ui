@@ -309,7 +309,8 @@ function resolveSource(reason: string, eventSource?: () => ChangeSource) {
     return actingFor ?? cause
   }
   if (programmaticReasons.has(reason)) {
-    return "programmatic"
+    // A controller call inside `withSource`, like after an action's `await`, is the interaction's.
+    return reason === "imperative" && cause ? cause : "programmatic"
   }
   if (eventSource) {
     const source = eventSource()
