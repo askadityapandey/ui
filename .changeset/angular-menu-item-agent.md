@@ -2,4 +2,4 @@
 "@ui-sdk/angular": patch
 ---
 
-An agent lists the first menu item too when it has no `value`.
+A menu item is keyed by a generated id, like in React and Vue, so an agent lists the first item without a `value` too. An item's element id now uses that key instead of its `value`.
