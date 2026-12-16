@@ -627,8 +627,12 @@ function report(
   if (!listeners.size) {
     return
   }
+  // A controller call never commits, whatever source it reports.
   const held =
-    !!entry.commits?.includes(key) && source !== "programmatic" && !agent
+    !!entry.commits?.includes(key) &&
+    source !== "programmatic" &&
+    details.reason !== "imperative" &&
+    !agent
   // A person's first step keeps the value before it. A change no person made
   // between steps is reported now, so the commit starts after it.
   if (entry.started.has(key) !== held) {

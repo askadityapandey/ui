@@ -11,6 +11,7 @@ import {
 import { checkbox } from "../src/components/checkbox/checkbox"
 import { alertDialog } from "../src/components/dialog/dialog"
 import { input } from "../src/components/input/input"
+import { slider } from "../src/components/slider/slider"
 import { toggle } from "../src/components/toggle/toggle"
 import { toastRegion } from "../src/components/toast/toast"
 import { createToaster } from "../src/components/toast/toaster"
@@ -178,6 +179,17 @@ test("a change the action makes after an await reports the keyboard that pressed
   // Outside `withSource`, the same call is the code's.
   status.api.setValue("edited")
   expect(changes.at(-1)?.source).toBe("programmatic")
+})
+
+test("a call inside `withSource` to a component that waits for a commit is reported at once", () => {
+  const changes: ObservedChange[] = []
+  cleanups.push(observe((change) => changes.push(change)))
+  const volume = slider({ id: "volume" })
+  cleanups.push(() => volume.destroy())
+  withSource("keyboard", () => volume.api.setValue(80))
+  expect(changes).toEqual([
+    expect.objectContaining({ key: "value", value: 80, source: "keyboard" }),
+  ])
 })
 
 test("a Close part's action hears how it was pressed, and the dialog closes with that source once it settles", async () => {
