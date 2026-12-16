@@ -181,6 +181,25 @@ test("a change the action makes after an await reports the keyboard that pressed
   expect(changes.at(-1)?.source).toBe("programmatic")
 })
 
+test("a controller call from a person's change callback stays the code's", async () => {
+  const changes: ObservedChange[] = []
+  cleanups.push(observe((change) => changes.push(change)))
+  const status = mountInput("Status")
+  const instance = checkbox({
+    id: "Box",
+    onCheckedChange: () => status.api.setValue("on"),
+  })
+  const el = document.createElement("button")
+  el.setAttribute("aria-label", "Box")
+  place(el, instance.part("root"), () => instance.destroy())
+  el.focus()
+  await keys(document, [" "])
+  expect(changes.map(({ label, source }) => ({ label, source }))).toEqual([
+    { label: "Status", source: "programmatic" },
+    { label: "Box", source: "keyboard" },
+  ])
+})
+
 test("a call inside `withSource` to a component that waits for a commit is reported at once", () => {
   const changes: ObservedChange[] = []
   cleanups.push(observe((change) => changes.push(change)))
