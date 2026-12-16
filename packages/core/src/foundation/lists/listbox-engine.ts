@@ -252,7 +252,7 @@ type ListStatusState = {
  * @stable
  */
 type ListHighlightDetails = {
-  /** The item's index among the visible items, for a virtualizer to scroll to. Options pinned around the items, like select all or create, don't count. -1 when nothing is highlighted, or a pinned option is. */
+  /** The item's index among the visible items, for a virtualizer to scroll to. With `items`, options pinned around them, like select all or create, don't count. -1 when nothing is highlighted, or a pinned option is. */
   index: number
   /** The event behind it, if any. */
   event?: Event
