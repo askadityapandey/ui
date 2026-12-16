@@ -93,6 +93,28 @@ describe("match ranges", () => {
     expect(matchRanges("Calendar", "xyz", "fuzzy")).toEqual([])
   })
 
+  test("fuzzy marks whole characters outside the BMP", () => {
+    const text = "x😀ya"
+    const ranges = matchRanges(text, "😀a", "fuzzy")
+    expect(ranges).toEqual([
+      { start: 1, end: 3 },
+      { start: 4, end: 5 },
+    ])
+    expect(matchSegments(text, ranges)).toEqual([
+      { text: "x", match: false },
+      { text: "😀", match: true },
+      { text: "y", match: false },
+      { text: "a", match: true },
+    ])
+  })
+
+  test("fuzzy joins neighbouring BMP and non-BMP characters", () => {
+    expect(matchRanges("xa😀😃yb", "a😀😃b", "fuzzy")).toEqual([
+      { start: 1, end: 6 },
+      { start: 7, end: 8 },
+    ])
+  })
+
   test("no query and no match leave the text whole", () => {
     expect(matchRanges("Apple", "  ", "contains")).toEqual([])
     expect(matchSegments("Apple", [])).toEqual([
