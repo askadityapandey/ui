@@ -31,6 +31,7 @@ Last reviewed: PRs 86 to 92 (2026-10-30, the audit fixes), 158 and 159 (2026-11-
 
 ## Known and open (don't report again, check whether fixed)
 
+- **An agent lists a Command item without a `value` by its made id.** React and Vue pass the generated key as both `id` and `value`, so `itemValue` can't tell it from a real value, and listing the label would break `run`. A fix maps labels back to keys in the agent (the gap patches of 2026-12-16).
 - **Token Input caret next to a final token.** Clicking just right of it puts the caret before the token (a point inside a host maps to its start), and Shift+ArrowLeft first selects only the anchor after it (the token input input method branch).
 - **The React event bridge drops `stopPropagation`.** `reactHandlersOf` copies a core handler's `preventDefault` to React's event but not `stopPropagation`, so an ancestor's `onKeyDown` prop still hears keys that tree reorder or a popup's Escape stops. Vue and web stop at the element (the issue fixes of 2026-12-02).
 - **A script `.click()` on a disclosure trigger from a keyboard hotkey** focuses it without a ring, though the person is on the keyboard. Not reproduced in Safari (the issue fixes of 2026-12-02).

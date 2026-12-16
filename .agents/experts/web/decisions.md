@@ -33,6 +33,7 @@ Last reviewed: PRs 86 to 92 (2026-10-30, the audit fixes), 158 and 159 (2026-11-
 
 ## Known and open (don't report again, check whether fixed)
 
+- **`web.css` draws the hue slider with `--color-slider-background`**, which fades with the color's saturation. `--color-slider-spectrum` keeps the full hue track, but using it there changes the stylesheet's default look (the gap patches of 2026-12-16).
 - **An agent's section names don't cross shadow roots or follow slots.** `sectionsOf` and a name's place, like `"Email > Deploy failures"`, walk the light tree, so look-alikes inside a user's shadow root aren't told apart by section, the same gap as `pressedText` (the agent steps branch).
 - **An author's `aria-controls` on an open Collapsible with no panel part is erased.** The trigger guesses `-panel` before bind and the guess replaces it; settling removes the attribute without putting the author's back. Restoring a found reference on removal changes a core rule, so it waits.
 - An option named after a native element member gets no reflecting property, and jsdom-only tests don't show it (Listbox's picker option was renamed `keepInView` for this). A manifest check against browser element members would catch it.

@@ -28,6 +28,7 @@ Last reviewed: PRs 86 to 92 (2026-10-30, the audit fixes), 158 and 159 (2026-11-
 
 ## Known and open (don't report again, check whether fixed)
 
+- **An agent lists a Command item without a `value` by its made id.** React and Vue pass the generated key as both `id` and `value`, so `itemValue` can't tell it from a real value, and listing the label would break `run`. A fix maps labels back to keys in the agent (the gap patches of 2026-12-16).
 - **A second title or description left behind loses the part.** With two titles (unsupported), removing the section whose title holds the part unbinds it, so the content loses `aria-labelledby` until the other title's component re-renders. A fix would hand the part to an element another component still holds (the repeated part branch).
 - One component rendering the same unkeyed part on two elements shares one wrapped ref, so it may still trade the part on every render. Not reproduced (the repeated part branch).
 - **An agent's step doesn't find what a panel is still loading.** After it opens a tab or section the bridge waits two frames, and a `defineAsyncComponent` panel, or a Nuxt `Lazy*` one, is still loading on first use. The error keeps its "may be behind" hint for a place that came up empty, so the agent opens it in a step first (the agent steps branch).
